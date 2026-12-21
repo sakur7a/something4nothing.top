@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>页面地址已更新</title>
+  <link rel="canonical" href="https://something4nothing.top/Blog/archive/">
+  <style>a { text-decoration: none; }</style>
+  <noscript><meta http-equiv="refresh" content="0; url=/Blog/archive/"></noscript>
+</head>
+<body>
+  <p><a href="/Blog/archive/" id="new-address">打开页面</a></p>
+  <script>
+    const destination = new URL(document.getElementById('new-address').href);
+    destination.search = location.search;
+    destination.hash = location.hash;
+    location.replace(destination.href);
+  </script>
+</body>
+</html>

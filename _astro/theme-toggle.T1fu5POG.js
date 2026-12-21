@@ -1,0 +1,1 @@
+function e(e,t,n){let r=document.documentElement,i=()=>r.classList.contains(`dark-mode`);function a(){let r=i(),a=r?t.toLight:t.toDark;e.setAttribute(`aria-label`,a),e.setAttribute(`title`,a),n?.(r)}e.addEventListener(`click`,()=>{window.sakuraSetTheme(i()?`light`:`dark`),a()}),a()}export{e as t};

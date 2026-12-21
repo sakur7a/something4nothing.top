@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>图层分解（一）：从 Qwen-Image-Layered 开始 | Sakura</title>
+    <meta name="description" content="从 Qwen-image-layered 出发。对图层分解方向的总结与思考。">
+    <link rel="canonical" href="https://something4nothing.top/Blog/2026-07-15/layer-decomposition-1/">
+    
+    <link rel="icon" href="/Blog/assets/images/site/favicon.png" type="image/png" sizes="64x64">
+    <style data-blog-styles>@font-face{font-family:Inter Variable;font-style:normal;font-display:swap;font-weight:100 900;src:url(/_astro/inter-cyrillic-ext-wght-normal.BOeWTOD4.woff2)format("woff2-variations");unicode-range:U+460-52F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}@font-face{font-family:Inter Variable;font-style:normal;font-display:swap;font-weight:100 900;src:url(/_astro/inter-cyrillic-wght-normal.DqGufNeO.woff2)format("woff2-variations");unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}@font-face{font-family:Inter Variable;font-style:normal;font-display:swap;font-weight:100 900;src:url(/_astro/inter-greek-ext-wght-normal.DlzME5K_.woff2)format("woff2-variations");unicode-range:U+1F??}@font-face{font-family:Inter Variable;font-style:normal;font-display:swap;font-weight:100 900;src:url(/_astro/inter-greek-wght-normal.CkhJZR-_.woff2)format("woff2-variations");unicode-range:U+370-377,U+37A-37F,U+384-38A,U+38C,U+38E-3A1,U+3A3-3FF}@font-face{font-family:Inter Variable;font-style:normal;font-display:swap;font-weight:100 900;src:url(/_astro/inter-vietnamese-wght-normal.CBcvBZtf.woff2)format("woff2-variations");unicode-range:U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303-304,U+308-309,U+323,U+329,U+1EA0-1EF9,U+20AB}@font-face{font-family:Inter Variable;font-style:normal;font-display:swap;font-weight:100 900;src:url(/_astro/inter-latin-ext-wght-normal.DO1Apj_S.woff2)format("woff2-variations");unicode-range:U+100-2BA,U+2BD-2C5,U+2C7-2CC,U+2CE-2D7,U+2DD-2FF,U+304,U+308,U+329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Inter Variable;font-style:normal;font-display:swap;font-weight:100 900;src:url(/_astro/inter-latin-wght-normal.Dx4kXJAl.woff2)format("woff2-variations");unicode-range:U+??,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+304,U+308,U+329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}:root{color-scheme:dark;--bg:#141c28;--surface:#1c2635;--text:#dbe2ec;--heading:#f4f5f8;--muted:#a9b6c9;--line:#354255;--control-line:#66758c;--accent:#b6cdf2;--accent-surface:#2b3c56;--selection:#344c70;--positive:#a6d8bf;--warning:#dfc18b;--negative:#eba9af;--font-body:"Inter Variable", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;--font-title:"Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;--font-code:"JetBrains Mono", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;--reading-width:47.5rem;--gutter:clamp(1rem, 4vw, 2.25rem);--body-size:clamp(1rem, .97rem + .12vw, 1.0625rem);--prose-size:clamp(1.0625rem, 1.02rem + .22vw, 1.125rem);--text-leading:1.75}html[data-theme=light]{color-scheme:light;--bg:#f8f7f3;--surface:#efeee9;--text:#28313e;--heading:#182230;--muted:#545f70;--line:#d8d9da;--control-line:#7f8999;--accent:#315689;--accent-surface:#e4eaf2;--selection:#d1def2;--positive:#356c56;--warning:#795b29;--negative:#a64451}*{box-sizing:border-box}html{text-size-adjust:100%}body{background:var(--bg);min-block-size:100dvh;color:var(--text);font-family:var(--font-body);font-size:var(--body-size);line-height:var(--text-leading);flex-direction:column;margin:0;display:flex}button,input{font:inherit}a{color:var(--accent);text-decoration:none}a:hover{color:var(--heading)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}::selection{background:var(--selection)}time{font-variant-numeric:tabular-nums;white-space:nowrap}.visually-hidden{clip-path:inset(50%);white-space:nowrap;block-size:1px;inline-size:1px;position:absolute;overflow:hidden}.skip-link{z-index:3;background:var(--surface);padding:.4rem .8rem;position:absolute;inset-block-start:.5rem;inset-inline-start:var(--gutter);transform:translateY(calc(-100% - 1rem))}.skip-link:focus{transform:none}.blog-header,.blog-main,.site-footer{inline-size:min(var(--reading-width), calc(100% - 2 * var(--gutter)));margin-inline:auto}.blog-header{border-bottom:1px solid var(--line);flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 1.25rem;padding-block-start:clamp(.9rem,3vh,1.9rem);display:flex}.blog-header-home{border-bottom:0;padding-block-start:clamp(2.75rem,7.6vh,4.25rem);display:block}.blog-identity{margin-block-end:.85rem}.blog-wordmark{color:var(--heading);font:700 1.5rem/1.25 var(--font-title);letter-spacing:-.028em;margin:0}.blog-header-home .blog-wordmark{font-size:clamp(1.9rem,1.5rem + 1.65vw,2.65rem)}a.blog-wordmark:hover{color:var(--accent)}.blog-nav{flex-wrap:wrap;align-items:center;gap:0 clamp(.6rem,2vw,1.35rem);min-inline-size:0;font-size:.9375rem;font-weight:600;display:flex}.blog-nav a,.theme-toggle-btn{min-block-size:2.625rem}.blog-nav a{white-space:nowrap;align-items:center;gap:.35rem;display:inline-flex}.blog-nav a[aria-current=page]{color:var(--heading);font-weight:700}.blog-header-home .search-link{margin-inline-start:auto}.blog-nav .search-link{inline-size:2.625rem;color:var(--muted);border-radius:50%;justify-content:center}.blog-nav .search-link:is(:hover,[aria-current=page]){color:var(--accent);background:var(--surface)}.theme-toggle-btn{inline-size:2.625rem;color:var(--muted);cursor:pointer;background:0 0;border:0;border-radius:50%;padding:0}.theme-toggle-btn:not([hidden]){place-items:center;display:grid}.theme-toggle-btn:hover{color:var(--accent);background:var(--surface)}.theme-moon,html[data-theme=light] .theme-sun{display:none}html[data-theme=light] .theme-moon{display:block}.blog-main{flex:1 0 auto;min-inline-size:0;padding-block:clamp(2rem,4.6vh,3rem) clamp(3.75rem,9vh,6rem)}.blog-header-home+.blog-main{padding-block-start:clamp(2.5rem,6vh,3.375rem)}#main:focus{outline:none}.site-footer{border-top:1px solid var(--line);color:var(--muted);flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1rem;padding-block:1.15rem 1.8rem;font-size:.875rem;display:flex}.site-footer p{margin:0}.footer-links{flex-wrap:wrap;gap:.25rem 1rem;display:flex}.footer-links a{color:inherit}.footer-links a:hover{color:var(--heading)}@media (width<=30rem){.blog-header:not(.blog-header-home) .blog-wordmark{flex-basis:100%;margin-block-end:.15rem}.blog-nav{flex:1 0 100%;column-gap:.5rem}.blog-nav .search-link,.theme-toggle-btn{inline-size:2rem}.blog-header:not(.blog-header-home) .search-link{margin-inline-start:auto}}.post-list-item{overflow-wrap:anywhere;line-break:strict;text-autospace:ideograph-alpha ideograph-numeric}.post-list-item:not([hidden])~.post-list-item:not([hidden]){margin-block-start:3em}.post-list-item h2{color:var(--heading);font:700 clamp(1.45rem, 1.17rem + 1.15vw, 1.97rem)/1.36 var(--font-title);margin:0}.post-list-item h2 a{color:inherit}.post-list-item h2 a:hover,.post-list-item h2 a:focus-visible{color:var(--accent)}.post-excerpt{-webkit-line-clamp:3;color:var(--muted);text-wrap:pretty;-webkit-box-orient:vertical;margin:.8em 0 0;display:-webkit-box;overflow:hidden}.post-read-more{margin-block-start:.45rem;font-size:.875rem;font-weight:600;display:inline-block}.post-meta{color:var(--muted);flex-wrap:wrap;align-items:baseline;gap:.25rem .85rem;margin-block-start:.7rem;font-size:.875rem;line-height:1.55;display:flex}.post-categories{border-inline-start:1px solid var(--line);flex-wrap:wrap;align-items:baseline;gap:.25rem .65rem;margin:0;padding:0 0 0 .8rem;list-style:none;display:flex}.empty-state,.search-status,.search-hint{color:var(--muted)}.search-status:empty{margin:0}.search-form:not([hidden]){gap:.5rem;display:flex}.search-form input,.search-form button{border:1px solid var(--control-line);background:var(--surface);min-block-size:2.75rem;color:var(--text);border-radius:.35rem;padding:.4rem .75rem;font-size:1rem}.search-form input{flex:1;min-inline-size:0}.search-form input::placeholder{color:var(--muted)}.search-form button{color:var(--accent);cursor:pointer}.search-form button:hover{background:var(--accent-surface)}.search-status,.search-hint{margin:.75rem 0;font-size:.9375rem}.search-form[hidden]+.search-hint{display:none}.search-hint q{quotes:"“" "”"}.search-status+.post-list{margin-block-start:1.65rem}#search-status+.post-list .post-excerpt{-webkit-line-clamp:4}.post-excerpt mark{background:var(--accent-surface);color:var(--heading);border-radius:.15em}.post-shell{position:relative}.article-heading{overflow-wrap:anywhere;line-break:strict;text-autospace:ideograph-alpha ideograph-numeric;margin-block-end:1.7rem}.article-heading h1{color:var(--heading);font:700 clamp(1.9rem, 1.45rem + 1.45vw, 2.65rem)/1.25 var(--font-title);margin:0}.article-heading .post-meta{margin-block-start:.95rem}.post-toc{--edge:clamp(1.5rem, 1.25vw, 2rem);--top:clamp(.9rem, 3vh, 1.9rem);z-index:2;color:var(--heading);font-size:1rem;position:fixed;inset-block-start:calc(var(--top) - .35rem);inset-inline-start:calc(var(--edge) - .625rem)}.post-toc summary{cursor:pointer;place-items:center;block-size:2.75rem;inline-size:2.75rem;list-style:none;display:grid}.post-toc summary::-webkit-details-marker,.post-toc details:not([open]) .toc-close,.post-toc details[open] .toc-menu{display:none}.post-toc summary:hover{color:var(--accent)}.post-toc nav{--offset:clamp(3.5rem, 9vh, 6rem);inline-size:min(24rem, calc((100vw - var(--reading-width)) / 2 - var(--edge) - 1.5rem));max-block-size:calc(100dvh - var(--top) - var(--offset) - 1rem);overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--control-line) transparent;position:absolute;inset-block-start:var(--offset);inset-inline-start:.625rem;overflow:auto}#post-toc-title{font:700 1.25rem/1.5 var(--font-title);margin-block-end:1rem}.post-toc ul{margin:0;padding:0;list-style:none}.post-toc ul ul{margin-inline-start:1em;font-size:.94em}.post-toc a{color:var(--muted);overflow-wrap:anywhere;outline-offset:-2px;padding-block:.4em;line-height:1.55;display:block}.post-toc a:is(:hover,:focus-visible,[aria-current=location]){color:var(--heading)}.post-toc a[aria-current=location]{font-weight:650}@media (width<76rem){.post-toc{--panel-width:min(23rem, 100vw)}.post-toc details[open]:before{content:"";inline-size:var(--panel-width);background:var(--bg);z-index:-1;position:fixed;inset:0 auto 0 0;box-shadow:0 0 0 100vmax #00000038}.post-toc nav{inline-size:calc(var(--panel-width) - 2 * var(--edge))}}@media (width<=30rem){.post-toc{--panel-width:100vw}}@media (width<56rem){.post-toc{--edge:var(--gutter);--top:.875rem}body:has(.post-toc) .blog-header{z-index:1;background:var(--bg);padding-block-start:.875rem;position:sticky;inset-block-start:0}body:has(.post-toc) .blog-wordmark{padding-inline-start:2.5rem}.post-shell .prose :is(h1,h2,h3,h4){scroll-margin-block-start:7rem}}.prose{--heading-gap:clamp(1rem, .7rem + 1.3vw, 1.9rem);font-size:var(--prose-size);line-height:var(--text-leading);text-align:start;text-autospace:ideograph-alpha ideograph-numeric;line-break:strict;overflow-wrap:anywhere}.prose :where(p,ul,ol,dl,blockquote,figure,pre,.table-scroll,.highlighter-rouge){margin-block:0 1.2em}.prose :where(p,ul,ol,dl,blockquote,figure,pre,.table-scroll,.highlighter-rouge):last-child{margin-block-end:0}.prose p{text-wrap:pretty}.prose :is(h1,h2,h3,h4,h5,h6){color:var(--heading);margin-block:1.25rem .55rem;scroll-margin-block-start:1.6rem;font-weight:700;line-height:1.3}.prose>:first-child{margin-block-start:0}.prose :is(h1,h2,h3){font-family:var(--font-title);line-height:1.4}.prose h1{margin-block:2.75rem calc(var(--heading-gap) * .75);font-size:clamp(1.65rem,1.5rem + .65vw,2rem)}.prose h2{margin-block:2rem calc(var(--heading-gap) * .65);font-size:clamp(1.35rem,1.25rem + .4vw,1.6rem)}.prose h3{margin-block:1.6rem calc(var(--heading-gap) * .55);font-size:clamp(1.2rem,1.15rem + .23vw,1.35rem)}.prose :is(h4,h5,h6){font-size:1.05em}.prose h1+:is(h2,h3){margin-block-start:var(--heading-gap)}.prose h2+h3{margin-block-start:max(1rem, calc(var(--heading-gap) * .85))}.prose :where(ul,ol){padding-inline-start:1.45em}.prose li+li,.prose li>:is(ul,ol){margin-block-start:.35em}.prose :where(sup,sub){vertical-align:baseline;font-size:.75em;line-height:0;position:relative}.prose sup{inset-block-start:-.5em}.prose sub{inset-block-end:-.2em}.prose blockquote{border-inline-start:2px solid var(--control-line);color:var(--muted);margin-inline:0;padding-inline-start:1em}.prose blockquote+blockquote{margin-block-start:1.25em}.prose hr{border:0;border-block-start:1px solid var(--line);margin-block:1.6em}.prose hr:has(+:is(h1,h2,h3)){margin-block-end:calc(var(--heading-gap) + .3rem)}.prose hr+:is(h1,h2,h3){margin-block-start:0}.prose figure{margin-inline:0}.prose .post-figure{break-inside:avoid;margin-block:1.65em}.prose .post-figure>p,.prose .post-figure img,.prose .post-figure canvas{margin-block:0}.prose .post-figure :is(.post-image-original,span.pdf-figure img){margin-block:.5rem}.prose .post-figure figcaption{text-align:center;text-wrap:balance;max-inline-size:42rem;margin:.65rem auto 0;line-height:1.65}.post-figure figcaption>strong:first-child{color:var(--heading);white-space:nowrap;margin-inline-end:.35em}.prose .pdf-figure{text-align:center;color:var(--muted);font-size:.85rem;display:block}.prose button.pdf-figure{cursor:zoom-in;background:0 0;border:0;inline-size:100%;padding:0}.prose img{--image-width:96%;--image-height:60svh;max-inline-size:min(var(--image-width), calc(var(--image-height) * var(--post-image-ratio,100)));max-block-size:var(--image-height);border-radius:.2rem;block-size:auto;margin:1.15em auto;display:block}.prose .post-image-original{display:none}@media (width>=48rem){.prose img{--image-width:86%;--image-height:min(500px, 62svh)}.prose .post-image-original{inline-size:fit-content;color:var(--muted);margin:-.4em auto 0;font-size:.78em;display:block}.prose .post-image-original:hover{color:var(--accent)}}#post-content img:not(.emoji,.no-zoom){cursor:zoom-in}.prose figcaption,.prose .footnotes{color:var(--muted);font-size:.875em}.prose .table-scroll{max-inline-size:100%;overflow-x:auto}.prose table{border-collapse:collapse;inline-size:100%;font-size:.9em;line-height:1.55}.prose :is(th,td){border-block-end:1px solid var(--line);vertical-align:top;min-inline-size:6rem;padding:.55em .7em}.prose :is(th,td):not([align]){text-align:start}.prose th{color:var(--heading);background:var(--surface)}.article-footer{border-block-start:1px solid var(--line);margin-block-start:2rem;padding-block-start:1rem;font-size:.9375rem}.pswp-caption{color:#fff;text-align:center;background:#0a0e14d1;padding:.85rem 1.25rem;font-size:.875rem;position:absolute;inset:auto 0 0}.prose :not(pre)>code{background:var(--surface);color:var(--heading);font-family:var(--font-code);text-autospace:no-autospace;border-radius:.2rem;padding:.12em .27em;font-size:.85em}.prose .highlight{border:1px solid var(--line);background:var(--surface);border-radius:.3rem}.prose pre{background:var(--surface);font-family:var(--font-code);tab-size:4;text-autospace:no-autospace;white-space:pre;padding:.75rem .95rem;font-size:.9rem;line-height:1.65;overflow-x:auto}.prose .highlight pre{border-radius:inherit;margin:0;background:0 0!important}.prose pre code{font:inherit}html[data-theme=dark] .astro-code,html[data-theme=dark] .astro-code span{color:var(--shiki-dark)!important}.highlight-header{border-block-end:1px solid var(--line);color:var(--muted);align-items:center;gap:.75rem;padding:.2rem .45rem .2rem .95rem;font-size:.8125rem;display:flex}.highlight-lang{font-family:var(--font-code)}.copy-btn,.math-copy-button{block-size:1.875rem;inline-size:1.875rem;color:var(--muted);cursor:pointer;background:0 0;border:0;border-radius:.25rem;place-items:center;padding:0;display:grid}.copy-btn{margin-inline-start:auto}.copy-btn svg,.math-copy-button svg{block-size:1rem;inline-size:1rem}.copy-btn:hover,.math-copy-button:hover{background:var(--accent-surface);color:var(--accent)}.copy-btn[data-copy-state=success],.math-copy-button[data-copy-state=success]{color:var(--positive)}.copy-btn[data-copy-state=error],.math-copy-button[data-copy-state=error]{color:var(--negative)}.prose .math-display{margin-block:1em;position:relative}.math-inline .katex,.math-display .katex{font-size:1em}.prose .math-display>.katex-display{max-inline-size:100%;margin-block:0;padding-block:.35em;overflow:auto hidden}.math-display>.katex-display>.katex{min-inline-size:max-content}.math-inline{max-inline-size:100%;display:inline-block}.math-inline:not([data-math-scrollable=false]){vertical-align:-.14em;overflow:auto hidden}.math-inline:not([data-math-scrollable]){scrollbar-width:none}[data-math-scrollable=true]{overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--control-line) transparent}.math-display.has-math-copy{padding-inline-end:2.15rem}.math-copy-button{position:absolute;inset-block-start:0;inset-inline-end:0}@media (width>=54rem){.math-display.has-math-copy{padding-inline-end:0}.math-copy-button{inset-inline:calc(100% + .2rem) auto}}.callout{border-inline-start:2px solid var(--callout-accent,var(--accent));background:var(--surface);margin-block:1.1em;padding:.65em .85em}.callout>.callout-title{color:var(--callout-accent,var(--accent));margin-block-end:.55em;font-weight:700}.callout>.callout-title:last-child,.callout>.math-display:last-child{margin-block-end:0}.prose .callout .math-display.has-math-copy{padding-inline-end:2.15rem}.callout .math-copy-button{inset-inline:auto 0}.callout-warning,.callout-question{--callout-accent:var(--warning)}.callout-tip,.callout-success{--callout-accent:var(--positive)}.callout-danger,.callout-failure{--callout-accent:var(--negative)}.prose .callout-discussion{border-inline:0;border-block:1px solid var(--line);background:color-mix(in srgb, var(--accent-surface) 35%, var(--bg));margin-block:1.8em;padding:1.1em clamp(1rem,3.5%,1.75rem) 1.2em;font-size:.96em}.callout-discussion>.callout-title{font:700 1.08em/1.55 var(--font-title);color:var(--heading);align-items:baseline;gap:.6em;display:flex}.callout-discussion>.callout-title:before{content:"";background:var(--accent);flex:none;align-self:center;width:.45em;height:.45em;transform:rotate(45deg)}.archive-heading p{color:var(--muted);margin:.35rem 0 0;font-size:.9375rem}.archive-nav{border-block-end:1px solid var(--line);flex-wrap:wrap;gap:0 1.35rem;font-size:.9375rem;display:flex}.archive-nav a{align-items:center;gap:.4em;min-block-size:2.75rem;display:inline-flex}.archive-nav span{color:var(--muted);font-variant-numeric:tabular-nums}.archive-group{overflow-wrap:anywhere;margin-block-start:2rem;scroll-margin-block-start:1.5rem}.archive-group h2{color:var(--heading);font:600 1.55rem/1.35 var(--font-title);margin:0}.archive-group:target h2{color:var(--accent)}.archive-list{margin:.75rem 0 0;padding:0;list-style:none}.archive-list li{border-block-start:1px solid var(--line);text-autospace:ideograph-alpha ideograph-numeric;grid-template-columns:minmax(0,6.5rem) minmax(0,1fr);align-items:baseline;gap:.15rem .75rem;padding-block:.65rem;font-size:1rem;line-height:1.5;display:grid}.archive-list time{color:var(--muted);font-size:.875rem}@media (width<=29rem){.archive-list li{grid-template-columns:minmax(0,1fr)}}</style>
+    <style data-blog-title-fonts>@font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;src:url("/_astro/noto-serif-sc-113-700-normal.0d2a69d71de71e39.subset.woff2") format("woff2");unicode-range:U+8bad,U+7ec3}@font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;src:url("/_astro/noto-serif-sc-114-700-normal.816d1950474f1499.subset.woff2") format("woff2");unicode-range:U+5c42}@font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;src:url("/_astro/noto-serif-sc-115-700-normal.6748fd3249231ed9.subset.woff2") format("woff2");unicode-range:U+80cc,U+601d}@font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;src:url("/_astro/noto-serif-sc-116-700-normal.f4240942df01606c.subset.woff2") format("woff2");unicode-range:U+59cb,U+666f,U+8003}@font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;src:url("/_astro/noto-serif-sc-117-700-normal.060098f308665a58.subset.woff2") format("woff2");unicode-range:U+89e3,U+4ece,U+4e8c,U+5c55,U+4f55,U+4efb,U+6761,U+4ef6}@font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;src:url("/_astro/noto-serif-sc-118-700-normal.fa5692483ab72f93.subset.woff2") format("woff2");unicode-range:U+56fe,U+5206,U+ff08,U+ff09,U+5f00,U+53d1,U+4e09,U+51fa,U+95ee,U+9898,U+4e0e,U+65b9,U+6cd5,U+5408,U+7406,U+5982,U+52a1,U+6587,U+672c,U+4f5c,U+7528}@font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;src:url("/_astro/noto-serif-sc-119-700-normal.19ed2bb7f8f3d938.subset.woff2") format("woff2");unicode-range:U+53,U+61,U+6b,U+75,U+72,U+4e00,U+ff1a,U+20,U+51,U+77,U+65,U+6e,U+2d,U+49,U+6d,U+67,U+4c,U+79,U+64,U+3001,U+32,U+2e,U+31,U+54,U+78,U+74,U+ff0c,U+33,U+7684,U+52,U+47,U+42,U+41,U+56,U+45,U+44,U+4d,U+69,U+62,U+6c,U+73,U+63,U+6f,U+70,U+4e2d}@font-face{font-family:"Noto Serif SC";font-style:normal;font-weight:700;font-display:swap;src:url("/_astro/noto-serif-sc-latin-700-normal.b5711b4782f2921e.subset.woff2") format("woff2");unicode-range:U+53,U+61,U+6b,U+75,U+72,U+20,U+51,U+77,U+65,U+6e,U+2d,U+49,U+6d,U+67,U+4c,U+79,U+64,U+32,U+2e,U+31,U+54,U+78,U+74,U+33,U+52,U+47,U+42,U+41,U+56,U+45,U+44,U+4d,U+69,U+62,U+6c,U+73,U+63,U+6f,U+70}</style>
+    <link rel="stylesheet" href="/_astro/katex.min.Dq1yEHa9.css"><meta property="og:title" content="图层分解（一）：从 Qwen-Image-Layered 开始">
+    <meta property="og:description" content="从 Qwen-image-layered 出发。对图层分解方向的总结与思考。">
+    <meta property="og:url" content="https://something4nothing.top/Blog/2026-07-15/layer-decomposition-1/">
+    <meta property="og:type" content="article">
+    <meta property="og:image" content="https://something4nothing.top/Blog/assets/images/posts/2026-07-15-decomposition/cover.webp"><meta property="article:published_time" content="2026-07-14T17:38:26.000Z"><link rel="alternate" type="application/atom+xml" title="Sakura" href="/Blog/feed.xml">
+  
+    <script>(() => {
+  const root = document.documentElement;
+  const defaultTheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+  const stored = () => {
+    try {
+      const theme = localStorage.getItem('sakura-theme');
+      if (theme === 'dark' || theme === 'light') return theme;
+      const legacy = localStorage.getItem('dark-mode');
+      if (legacy === 'true' || legacy === 'false') return legacy === 'true' ? 'dark' : 'light';
+    } catch {}
+    return defaultTheme;
+  };
+  window.sakuraSetTheme = (theme, persist = true) => {
+    root.dataset.theme = theme;
+    root.classList.toggle('dark-mode', theme === 'dark');
+    if (persist) { try { localStorage.setItem('sakura-theme', theme); localStorage.setItem('dark-mode', String(theme === 'dark')); } catch {} }
+  };
+  window.sakuraSetTheme(stored(), false);
+})();
+</script></head>
+  <body>
+    
+  
+
+  <a class="skip-link" href="#main">跳转到内容</a>
+  <header class="blog-header">
+  <a class="blog-wordmark" href="/Blog/">Sakura</a>
+  <nav class="blog-nav" lang="en" aria-label="Blog navigation">
+    <a href="/Blog/archive/">Archive</a><a href="/Blog/about/">About</a><a href="/Blog/feed.xml">RSS</a>
+    <a class="search-link" href="/Blog/search/" aria-label="Search" title="Search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5"></circle>
+        <path d="m16 16 4 4" stroke-linecap="round"></path>
+      </svg>
+    </a>
+    <button id="J_theme_toggle" class="theme-toggle-btn" type="button" aria-label="Switch to light mode" hidden>
+      <svg class="theme-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path>
+      </svg>
+      <svg class="theme-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.9 13a9 9 0 1 1-9.9-9.9 7 7 0 0 0 9.9 9.9Z"></path>
+      </svg>
+    </button>
+  </nav>
+</header>
+  <main class="blog-main" id="main" tabindex="-1">
+  <article class="post-shell">
+  <header class="article-heading">
+    <h1>图层分解（一）：从 Qwen-Image-Layered 开始</h1>
+    <div class="post-meta">
+  <time datetime="2026-07-14T17:38:26.000Z">2026-07-15</time>
+  <ul class="post-categories" aria-label="文章分类">
+      <li><a href="/Blog/archive/#study">学习</a></li>
+    </ul>
+</div>
+  </header>
+  <aside class="post-toc" aria-label="文章目录">
+      <details>
+        <summary aria-label="文章目录" title="文章目录">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path class="toc-menu" d="M2 5h20M2 12h20M2 19h20"></path>
+            <path class="toc-close" d="M5 5l14 14M19 5L5 19"></path>
+          </svg>
+        </summary>
+        <nav aria-labelledby="post-toc-title">
+          <div id="post-toc-title">文章目录</div>
+          <ul>
+  <li>
+      <a href="#%E4%B8%80%E8%83%8C%E6%99%AF">一、背景</a>
+      
+    </li><li>
+      <a href="#%E4%BA%8C%E5%8F%91%E5%B1%95">二、发展</a>
+      <ul>
+  <li>
+      <a href="#21-text2layer">2.1 Text2Layer</a>
+      
+    </li><li>
+      <a href="#22-image2layer">2.2 Image2Layer</a>
+      
+    </li>
+</ul>
+    </li><li>
+      <a href="#%E4%B8%89%E4%BB%8E-qwen-image-layered-%E5%87%BA%E5%8F%91%E9%97%AE%E9%A2%98%E4%B8%8E%E6%80%9D%E8%80%83">三、从 Qwen-Image-Layered 出发，问题与思考</a>
+      <ul>
+  <li>
+      <a href="#31-qwen-image-layered-%E7%9A%84%E6%96%B9%E6%B3%95">3.1 Qwen-Image-Layered 的方法</a>
+      <ul>
+  <li>
+      <a href="#311-rgba-vae">3.1.1 RGBA-VAE</a>
+      
+    </li><li>
+      <a href="#312-vld-mmditvariable-layers-decomposition-mmdit">3.1.2 VLD-MMDiT（Variable Layers Decomposition MMDiT）</a>
+      
+    </li><li>
+      <a href="#313-%E8%AE%AD%E7%BB%83">3.1.3 训练</a>
+      
+    </li>
+</ul>
+    </li><li>
+      <a href="#32-%E9%97%AE%E9%A2%98%E4%B8%8E%E6%80%9D%E8%80%83">3.2 问题与思考</a>
+      <ul>
+  <li>
+      <a href="#321-%E5%90%88%E7%90%86%E5%9B%BE%E5%B1%82%E7%9A%84%E9%97%AE%E9%A2%98">3.2.1 合理图层的问题</a>
+      
+    </li><li>
+      <a href="#322-%E5%A6%82%E4%BD%95%E5%88%86%E5%B1%82">3.2.2 如何分层</a>
+      
+    </li><li>
+      <a href="#323-%E5%9B%BE%E5%B1%82%E5%88%86%E8%A7%A3%E4%BB%BB%E5%8A%A1%E4%B8%AD%E6%96%87%E6%9C%AC%E6%9D%A1%E4%BB%B6%E7%9A%84%E4%BD%9C%E7%94%A8">3.2.3 图层分解任务中文本条件的作用</a>
+      
+    </li>
+</ul>
+    </li>
+</ul>
+    </li>
+</ul>
+        </nav>
+      </details>
+    </aside>
+  <div class="prose" id="post-content"><p><img src="/Blog/assets/images/posts/2026-07-15-decomposition/cover.webp" alt="" class="post-cover" width="2000" height="832" style="--post-image-ratio: 2.4038461538461537"></p><h1 tabindex="-1" id="一背景">一、背景</h1>
+<p>图像编辑的核心难题在于<strong>一致性</strong>：修改局部内容时，如何避免语义漂移（例如人物身份改变）和几何错位（位置/尺度偏移）。传统光栅图像（raster image）的所有视觉内容都融合在单一画布上，任何编辑都容易通过像素空间传播，导致不一致。</p>
+<p>专业设计软件（如 Photoshop）采用<strong>分层（layered）表示</strong>，将图像分解为多个独立可编辑的RGBA 图层，编辑仅作用于目标图层，其他内容物理隔离，从而天然保证一致性。受分层思想的启发，<strong>图层分解（Layer Decomposition）</strong> 的将单张 RGB 图像自动分解为多个语义解耦的 RGBA 图层（每层含 RGB 颜色 + Alpha 透明度通道），实现固有可编辑性（inherent editability）：每层可独立 recolor、replace、resize、reposition、remove 等操作，而不影响其他内容。</p>
+<p><img src="/Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260714230023.webp" alt="" width="1614" height="966" style="--post-image-ratio: 1.670807453416149" loading="lazy" decoding="async" srcset="/_astro/blog-image-480w-3f448fd21c5d3f56.webp 480w, /_astro/blog-image-840w-d09049fed6b40947.webp 840w, /Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260714230023.webp 1614w" sizes="min(47.5rem, calc(100vw - clamp(2rem, 8vw, 4.5rem)))" data-pswp-src="/Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260714230023.webp" data-pswp-width="1614" data-pswp-height="966">
+图源：Qwen-Image-Layered paper。</p>
+<hr>
+<h1 tabindex="-1" id="二发展">二、发展</h1>
+<h2 tabindex="-1" id="21-text2layer">2.1 Text2Layer</h2>
+<p>早期侧重从文本直接生成多层图像：</p>
+<ul>
+<li><strong>Text2Layer</strong>（2023）：先训练两层 Autoencoder，再扩散生成。</li>
+<li><strong>LayerDiffusion</strong>：引入 latent transparency + LoRA。</li>
+<li><strong>LayerDiff</strong>（ECCV 2024）：LayerDiffusion 的基础上，通过设计层间和层内注意力，提出一种 traning-free 的方法。</li>
+<li><strong>ART</strong>（CVPR 2025）：匿名区域布局（不含语义的 bbox）实现可控可变层透明图像生成。</li>
+<li><strong>PrismLayers（2025）</strong>：开源了半合成的图层数据集：PrismLayers (PrismLayersPro) 200K (20K)。</li>
+</ul>
+<hr>
+<h2 tabindex="-1" id="22-image2layer">2.2 Image2Layer</h2>
+<p>主要分为两种方法：</p>
+<ol>
+<li>迭代提取：如 LayerD（ICCV 2025）、OmniPSD （2025），先用 SAM 等分割前景，再 inpainting 背景；或结合 VLM 引导（如 Accordion）。这些方法常需递归推理，易累积误差；</li>
+<li>端到端生成：如 Qwen-Image-Layered、CLD，以 MM-DiT 为基础，在一次推理中同时生成对应的 RGBA 图层数据。</li>
+</ol>
+<hr>
+<h1 tabindex="-1" id="三从-qwen-image-layered-出发问题与思考">三、从 Qwen-Image-Layered 出发，问题与思考</h1>
+<h2 tabindex="-1" id="31-qwen-image-layered-的方法">3.1 Qwen-Image-Layered 的方法</h2>
+<h3 tabindex="-1" id="311-rgba-vae">3.1.1 RGBA-VAE</h3>
+<p>使用 Alpha-VAE 的思路，只扩展 encoder 第一层卷积层和 decoder 最后一层卷积层为四通道，初始化时复制预训练 RGB VAE 参数，结合重建、感知与正则损失训练。</p>
+<hr>
+<h3 tabindex="-1" id="312-vld-mmditvariable-layers-decomposition-mmdit">3.1.2 VLD-MMDiT（Variable Layers Decomposition MMDiT）</h3>
+<p>支持可变层数。在每个 block 中，将条件图像 <span class="math-inline" data-latex="$z_I$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>I</mi></msub></mrow><annotation encoding="application/x-tex">z_I</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.044em;">z</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:-0.044em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0785em;">I</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>、噪声状态 <span class="math-inline" data-latex="$x_t$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> 与文本条件拼接，通过 Multi-Modal Attention 同时建模层内与层间交互。引入 <strong>Layer3D RoPE</strong>（在 MSRoPE 基础上增加层维度），条件图像赋 layer index = -1，目标层从 0 开始，支持多任务（T2L / I2L）。</p>
+<p><img src="/Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260715001007.webp" alt="" width="1638" height="754" style="--post-image-ratio: 2.1724137931034484" loading="lazy" decoding="async"></p>
+<hr>
+<h3 tabindex="-1" id="313-训练">3.1.3 训练</h3>
+<p>采用三阶段训练：</p>
+<ul>
+<li>Stage 1: Text-to-RGB → Text-to-RGBA（适配新 VAE）</li>
+<li>Stage 2: Text-to-Multi-RGBA（引入层维度，支持复合图与透明层联合预测）</li>
+<li>Stage 3: Image-to-Multi-RGBA（I2L，加入图像条件）</li>
+</ul>
+<p>在第二阶段 t2l 训练中，采用了 ART 的方法：将原始图片当成辅助的生成目标。并且在 i2l 中也保留了这个思想。</p>
+<hr>
+<h2 tabindex="-1" id="32-问题与思考">3.2 问题与思考</h2>
+<p>目前 Qwen-Image-Layered 仍然需要在推理的时候手动输入一个层数 <span class="math-inline" data-latex="$N$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span></span>：</p>
+<div class="highlighter-rouge"><div class="highlight"><pre class="astro-code astro-code-themes github-light github-dark" style="background-color:#fff;--shiki-dark-bg:#24292e;color:#24292e;--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="generic-code"><code><span class="line"><span style="color:#D73A49;--shiki-dark:#F97583">def</span><span style="color:#24292E;--shiki-dark:#E1E4E8"> infer(input_image,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">          seed</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">777</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">          randomize_seed</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">False</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">          prompt</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">None</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">          neg_prompt</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#032F62;--shiki-dark:#9ECBFF">" "</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">          true_guidance_scale</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">4.0</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">          num_inference_steps</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">50</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">          layer</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">4</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">          cfg_norm</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#24292E;--shiki-dark:#E1E4E8">          use_en_prompt</span><span style="color:#D73A49;--shiki-dark:#F97583">=</span><span style="color:#005CC5;--shiki-dark:#79B8FF">True</span><span style="color:#24292E;--shiki-dark:#E1E4E8">):</span></span></code></pre></div></div>
+<p>如何在不预知 <span class="math-inline" data-latex="$N$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span></span> 的情况下输出合理语义分组？这个问题进一步可以分为两个问题：</p>
+<ol>
+<li>什么是合理的图层？评估是什么、怎么评估？</li>
+<li>用什么方式去更好的得到图层 、模型如何决定？</li>
+</ol>
+<h3 tabindex="-1" id="321-合理图层的问题">3.2.1 合理图层的问题</h3>
+<p>先来看看第一个问题。同一张图中可以出现多种合理分层方式：
+<img src="/Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260715003410.webp" alt="" width="1337" height="858" style="--post-image-ratio: 1.5582750582750582" loading="lazy" decoding="async"></p>
+<p>目前几乎所有的研究都没有关注这个问题，ground-truth 一般设定为真实 PSD 文件的层数。在图像评估方面，人本身就具备很强的主观性。很多种分层方式都可以当成合理的结果。可以考虑的因素太多太多。随意举例，如分层标准：可被编辑接受的最小层数 <span class="math-inline" data-latex="$n_1$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">n_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>、分成最多层 <span class="math-inline" data-latex="$n_2$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">n_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span>（所有单个前景都应该作为单个图层）等。如果以分成最多层为标准，那么层数从 <span class="math-inline" data-latex="$n_1$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">n_1</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> 到 <span class="math-inline" data-latex="$n_2$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>n</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">n_2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></span> 的结果就可以被视为不合理的分解方式：因为没有遵守标准。但实际上，这样的分层结果视觉上是可以被接受的。</p>
+<p>如下面这张图分成最多层：
+<img src="/Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260715150228.webp" alt="" width="689" height="687" style="--post-image-ratio: 1.002911208151383" loading="lazy" decoding="async"></p>
+<p>还有一个问题是，目前 qwen-image-layered 之类的方法倾向于最小的层数，因为如果你指定少了，模型顶多只会倾向不分图层。但如果指定过高的图层，模型会产生虚影和空层。不分图层当然也不好，但视觉上比虚影、空层等明显不合理的分层好接受。惩罚的权重应当不一样。还有考虑速度的问题：将图层的 latent token concat 起来联合去噪，高层数是几乎不能接受的，目前 qwen 这个模型在指定图层 <span class="math-inline" data-latex="$k = 8$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">k = 8</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span></span> 时推理大约是五分钟。</p>
+<p>重要的是，上面的所有假设都是基于目前的模型可以完全做好图层分解这个任务这个前提，但实际上远远不够。以 qwen 为例子，在指定的 <span class="math-inline" data-latex="$N$"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi></mrow><annotation encoding="application/x-tex">N</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span></span> 偏离 GT 过多时，模型很容易产生残影或者空层：
+<img src="/Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260715004801.webp" alt="" width="1884" height="860" style="--post-image-ratio: 2.1906976744186046" loading="lazy" decoding="async"></p>
+<p>一种理想的方式是，将所有图层的分解方法一次性输出，形式非常漂亮，如：
+<img src="/Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260715005149.webp" alt="" width="2000" height="1125" style="--post-image-ratio: 1.7777777777777777" loading="lazy" decoding="async" srcset="/_astro/blog-image-480w-99061e5b055f0c48.webp 480w, /_astro/blog-image-840w-ce141610ebcf71bd.webp 840w, /Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260715005149.webp 2000w" sizes="min(47.5rem, calc(100vw - clamp(2rem, 8vw, 4.5rem)))" data-pswp-src="/Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260715005149.webp" data-pswp-width="2000" data-pswp-height="1125">
+图源网络。</p>
+<p>LayerD 类的迭代方法可能更适合。或者是从用户接入的角度思考、面向编辑的分层等。我其实感觉编辑是最终的任务。当然图层分解这个底层任务有它的作用，比如用户可能需要单独的一个元素作为素材。</p>
+<hr>
+<h3 tabindex="-1" id="322-如何分层">3.2.2 如何分层</h3>
+<p>前面说到目前的模型还做不好分层。我其实一直很逃避，总会想现在是不是堆数据 scale up 上去就足够解决了？自然，即使可以 scale up 上去，方式也是不同的。</p>
+<p>这是目前的架构：</p>
+<p><img src="/Blog/assets/images/posts/2026-07-15-decomposition/Pasted%20image%2020260731025219.webp" alt="" width="1672" height="941" style="--post-image-ratio: 1.7768331562167907" loading="lazy" decoding="async"></p>
+<p><img src="/Blog/assets/images/posts/2026-07-15-decomposition/%E6%BC%94%E7%A4%BA%E6%96%87%E7%A8%BF1%201.webp" alt="" width="961" height="720" style="--post-image-ratio: 1.3347222222222221" loading="lazy" decoding="async"></p>
+<hr>
+<h3 tabindex="-1" id="323-图层分解任务中文本条件的作用">3.2.3 图层分解任务中文本条件的作用</h3>
+<p>qwen 对 text prompt 不敏感，改变几乎无作用。单纯的图层分解任务和传统的文生图不同，输入图像是主要的信息来源，文本只是普通的描述，相当于被边缘化了。最新的论文也很少探讨这个问题，如 <a href="https://arxiv.org/abs/2605.11818v1">[2605.11818v1] RevealLayer: Disentangling Hidden and Visible Layers via Occlusion-Aware Image Decomposition</a>，将文本条件固定为“Decompose the image into foreground and background”。</p></div>
+  <footer class="article-footer"><a href="/Blog/">← 返回博客</a></footer>
+</article>
+
+<script type="module" src="/_astro/PostArticle.astro_astro_type_script_index_0_lang.DDZj2nDB.js"></script>
+</main>
+  <footer class="site-footer">
+    <p>© 2026 Sakura</p>
+    <div class="footer-links" lang="en">
+      <a href="/">Homepage</a>
+      <a href="https://github.com/sakur7a">GitHub</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/_astro/BlogLayout.astro_astro_type_script_index_0_lang.Cag17T_8.js"></script>
+  </body>
+</html>

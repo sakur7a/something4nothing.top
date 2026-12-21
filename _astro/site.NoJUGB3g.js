@@ -1,0 +1,1 @@
+var e=`Asia/Shanghai`,t=`/Blog/`,n=`${t}assets`,r={archive:i(`archive`),about:i(`about`),feed:`${t}feed.xml`,search:`${t}search.json`,searchPage:i(`search`)};new RegExp(String.raw`^${t}\d{4}-\d{2}-\d{2}/[^/?#\\]+(?:\.html|/)$`),new Intl.DateTimeFormat(`sv-SE`,{timeZone:e,year:`numeric`,month:`2-digit`,day:`2-digit`});function i(e){return`${t}${e}/`}export{r as n,n as t};
